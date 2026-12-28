@@ -479,13 +479,15 @@ public struct AtollWidgetWebContentDescriptor: Codable, Sendable, Hashable {
         maximumContentWidth: CGFloat? = nil
     ) {
         self.html = html
-        self.preferredHeight = min(max(preferredHeight, 40), 420)
+        // Keep a safe fallback for invalid input, but do not impose an
+        // arbitrary upper bound: the host owns final layout constraints.
+        self.preferredHeight = preferredHeight.isFinite && preferredHeight > 0 ? preferredHeight : 140
         self.isTransparent = isTransparent
         self.allowLocalhostRequests = allowLocalhostRequests
         self.allowRemoteRequests = allowRemoteRequests
         self.backgroundColor = backgroundColor
         if let width = maximumContentWidth {
-            self.maximumContentWidth = max(40, min(width, 640))
+            self.maximumContentWidth = width.isFinite && width > 0 ? width : nil
         } else {
             self.maximumContentWidth = nil
         }

@@ -491,7 +491,7 @@ This setup lets extensions reuse the same numeric preset Atoll surfaces expose i
 - **Network policy** – Navigation is limited to `about:` / `data:` URLs unless you set `allowLocalhostRequests = true`, which whitelists `http://localhost` and `http://127.0.0.1` for dev servers. All other hosts are blocked for safety.
 - **Remote policy** – Set `allowRemoteRequests = true` when your payload needs remote libraries (for example CDN-hosted scripts/styles). Keep this disabled unless required.
 - **Visual control** – `isTransparent` clears the view’s background so only your markup appears. Provide `backgroundColor` when you need an explicit fill, and use `maximumContentWidth` to clamp how wide the surface can stretch.
-- **Sizing** – `preferredHeight` drives the web view’s height (clamped to 40–420 pt). Combine it with layout `size` + padding to keep the chrome balanced.
+- **Sizing** – `preferredHeight` is a positive finite height hint passed through unchanged (no library upper bound). The host resolves it against the actual viewport, screen safe area and user settings; a host using `contentOnly` layout may stretch the web view to the allocated tab height.
 
 ### Widget Content Tips
 
@@ -551,7 +551,7 @@ Top-level fields mirror other Atoll descriptors:
 
 - **Presentation** – Tabs appear in Atoll’s Tab bar when `Enable extension notch tabs` is on. Users tap the tab to show your content; Atoll hides it automatically when the descriptor disappears.
 - **Layout** – Provide up to 6 `AtollNotchContentSection` entries. Each section can be a `stack`, `columns`, or `metrics` layout and accepts the same `AtollWidgetContentElement` payloads as lock screen widgets (text, icons, graphs, gauges, progress, spacers, dividers, web views).
-- **Sizing** – `preferredHeight` suggests how tall the tab should be (clamped to 160–420 pt). Atoll ensures the size stays within the notch frame.
+- **Sizing** – `preferredHeight` suggests how tall the tab should be. Any positive finite value is valid; there is no library-level ceiling. Atoll resolves it against the screen safe area and the user-configured extension tab height limit, and guarantees the final window stays within the notch frame.
 - **Branding** – Use `iconSymbolName`, `badgeIcon`, and `appearance` to align with your app’s look. Keep labels short for accessibility.
 - **Content layout** – Optionally set `contentLayout: .contentOnly` to request no native title header or outer content insets in supporting hosts. The tab selector keeps its title and icon. Omit the field or use `.standard` for existing layout. Older hosts ignore the additive field and keep their header; extensions must remain usable inside that container. This option does not grant web interaction or control scroll gestures.
 - **Footnotes** – Optional footnote text (≤140 characters) appears beneath your content stack for legal copy or instructions.
@@ -756,7 +756,7 @@ do {
 | Concurrent experiences | 2 global (default) | Host-enforced capacity |
 | Tab sections | 6 max | Each section must be valid |
 | Section elements | 6 max | Shares rules with widget elements |
-| Tab preferred height | 160–420 pt | Clamped by host |
+| Tab preferred height | positive finite hint (no library ceiling) | Resolved by host against screen safe area + user max-height setting |
 | Tab footnote | 140 characters | Optional |
 | Minimalistic sections | 3 max | Keep content concise |
 | Minimalistic headline | 80 characters | Optional |

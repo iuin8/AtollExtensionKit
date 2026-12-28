@@ -185,7 +185,10 @@ public extension AtollNotchExperienceDescriptor {
             }
 
             if let preferredHeight {
-                if preferredHeight < 160 || preferredHeight > 420 {
+                // Height is a layout hint, not a schema constant. Any
+                // positive finite request is structurally valid; the host
+                // resolves it against the actual screen and user settings.
+                if !preferredHeight.isFinite || preferredHeight <= 0 {
                     return false
                 }
             }
